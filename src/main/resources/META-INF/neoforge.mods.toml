@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="escola_das_fadas"
+version="2.0.0"
+displayName="Escola das Fadas"
+description="Fadas originais"
+
+[[dependencies.escola_das_fadas]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+side="BOTH"
+
+[[dependencies.escola_das_fadas]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+side="BOTH"
