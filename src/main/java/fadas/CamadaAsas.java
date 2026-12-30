@@ -3,8 +3,7 @@ package fadas;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -13,27 +12,25 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 
-public class CamadaAsas extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+public class CamadaAsas<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
     private static final ResourceLocation TEXTURA = Fadas.id("textures/entity/asas.png");
 
-    public CamadaAsas(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> pai) {
-        super(pai);
-    }
+    public CamadaAsas(RenderLayerParent<T, M> pai) { super(pai); }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int luz, AbstractClientPlayer p,
+    public void render(PoseStack pose, MultiBufferSource buffers, int luz, T p,
                        float swing, float swingAmount, float parcial, float idade, float yaw, float pitch) {
-        Long inicio = Cliente.ASAS.get(p.getUUID());
-        if (inicio == null || p.isInvisible()) return;
-        float t = Mth.clamp((p.level().getGameTime() - inicio + parcial) / 40f, 0f, 1f);
+        float desde = CamadaTraje.idadeDaFada(p, parcial);
+        if (desde < 0 || p.isInvisible()) return;
+        float t = Mth.clamp(desde / 40f, 0f, 1f);
         float abrir = 1f - (1f - t) * (1f - t) * (1f - t);
-        boolean voando = !p.onGround();
-        float angulo = 30f + Mth.sin(idade * (voando ? 0.7f : 0.12f)) * (voando ? 28f : 9f);
+        float angulo = 30f + Mth.sin(idade * (p.onGround() ? 0.12f : 0.7f)) * (p.onGround() ? 9f : 28f);
 
         pose.pushPose();
         getParentModel().body.translateAndRotate(pose);
-        pose.translate(0f, 0.2f, 0.16f);
+        pose.translate(0f, 0.2f, 0.19f);
         pose.scale(abrir, abrir, abrir);
         VertexConsumer v = buffers.getBuffer(RenderType.entityTranslucentEmissive(TEXTURA));
         for (int lado = -1; lado <= 1; lado += 2) {

@@ -14,12 +14,21 @@ public class Fadas {
     public static final DeferredItem<CetroItem> CETRO =
             ITEMS.registerItem("cetro_eclipse", CetroItem::new, new Item.Properties().stacksTo(1));
 
+    public static final net.neoforged.neoforge.registries.DeferredRegister<net.minecraft.world.entity.EntityType<?>> ENTIDADES =
+            DeferredRegister.create(net.minecraft.core.registries.Registries.ENTITY_TYPE, ID);
+    public static final java.util.function.Supplier<net.minecraft.world.entity.EntityType<Ilusao>> ILUSAO =
+            ENTIDADES.register("ilusao", () -> net.minecraft.world.entity.EntityType.Builder
+                    .of(Ilusao::new, net.minecraft.world.entity.MobCategory.MISC).sized(0.6f, 1.8f).build("ilusao"));
+
     public static final String[] PODERES = {
-            "Lança Solar", "Lâmina Crescente", "Escudo de Halo",
-            "Chuva de Estrelas", "Luz Curativa", "Eclipse Total"};
+            "Feixe Solar", "Prisão de Luar", "Miragem",
+            "Véu Lunar", "Supernova", "Eclipse Total"};
 
     public Fadas(IEventBus bus) {
         ITEMS.register(bus);
+        ENTIDADES.register(bus);
+        bus.addListener((net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent e) ->
+                e.put(ILUSAO.get(), Ilusao.atributos().build()));
         bus.addListener(Rede::registrar);
     }
 

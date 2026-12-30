@@ -69,9 +69,29 @@ public class Cliente {
         }
 
         @SubscribeEvent
+        public static void modelos(EntityRenderersEvent.RegisterLayerDefinitions e) {
+            e.registerLayerDefinition(CamadaTraje.MODELO, CamadaTraje::criar);
+        }
+
+        @SubscribeEvent
+        public static void renderizadores(EntityRenderersEvent.RegisterRenderers e) {
+            e.registerEntityRenderer(Fadas.ILUSAO.get(), IlusaoRenderer::new);
+        }
+
+        @SubscribeEvent
+        public static void preparar(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) {
+            e.enqueueWork(() -> net.minecraft.client.renderer.item.ItemProperties.register(
+                    Fadas.CETRO.get(), Fadas.id("oculto"),
+                    (stack, level, quem, seed) -> quem != null && quem.isInvisible() ? 1f : 0f));
+        }
+
+        @SubscribeEvent
         public static void camadas(EntityRenderersEvent.AddLayers e) {
             for (PlayerSkin.Model skin : e.getSkins()) {
-                if (e.getSkin(skin) instanceof PlayerRenderer r) r.addLayer(new CamadaAsas(r));
+                if (e.getSkin(skin) instanceof PlayerRenderer r) {
+                    r.addLayer(new CamadaTraje<>(r, e.getEntityModels()));
+                    r.addLayer(new CamadaAsas<>(r));
+                }
             }
         }
     }
